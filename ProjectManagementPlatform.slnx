@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/backend/" />
+  <Folder Name="/backend/src/">
+    <Project Path="backend/src/ProjectManagement.API/ProjectManagement.API.csproj" />
+    <Project Path="backend/src/ProjectManagement.Application/ProjectManagement.Application.csproj" />
+    <Project Path="backend/src/ProjectManagement.Domain/ProjectManagement.Domain.csproj" />
+    <Project Path="backend/src/ProjectManagement.Infrastructure/ProjectManagement.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/tests/">
+    <Project Path="backend/tests/ProjectManagement.IntegrationTests/ProjectManagement.IntegrationTests.csproj" />
+    <Project Path="backend/tests/ProjectManagement.UnitTests/ProjectManagement.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/docs/" />
+  <Folder Name="/frontend/" />
+</Solution>
