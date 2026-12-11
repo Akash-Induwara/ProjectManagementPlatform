@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -11,6 +12,13 @@ interface ModalProps {
   size?: 'sm' | 'md' | 'lg' | 'xl'
 }
 
+const sizes = {
+  sm: 'max-w-md',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
+}
+
 export function Modal({
   isOpen,
   onClose,
@@ -19,70 +27,57 @@ export function Modal({
   children,
   size = 'md',
 }: ModalProps) {
-  // Close on Escape key
-  useEffect(() => {
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
-    }
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape)
-      document.body.style.overflow = 'hidden'
-    }
-    return () => {
-      document.removeEventListener('keydown', handleEscape)
-      document.body.style.overflow = 'unset'
-    }
-  }, [isOpen, onClose])
-
-  if (!isOpen) return null
-
-  const sizes = {
-    sm: 'max-w-md',
-    md: 'max-w-lg',
-    lg: 'max-w-2xl',
-    xl: 'max-w-4xl',
-  }
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Overlay */}
-      <div
-        className="fixed inset-0 bg-black/50 transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Modal */}
-      <div
-        className={cn(
-          'relative bg-white rounded-lg shadow-xl w-full',
-          'max-h-[90vh] overflow-y-auto',
-          'animate-in fade-in-0 zoom-in-95 duration-200',
-          sizes[size]
-        )}
-      >
-        {/* Header */}
-        {(title || description) && (
-          <div className="px-6 py-4 border-b border-gray-200 flex items-start justify-between">
-            <div>
-              {title && (
-                <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-              )}
-              {description && (
-                <p className="text-sm text-gray-500 mt-1">{description}</p>
+    <Dialog.Root
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 animate-fade-in bg-slate-950/50 backdrop-blur-sm" />
+        <Dialog.Content
+          className={cn(
+            'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2',
+            'animate-dialog-in overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white shadow-xl',
+            'max-h-[90vh]',
+            sizes[size]
+          )}
+        >
+          <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+            <div className="min-w-0">
+              <Dialog.Title
+                className={cn(
+                  'text-base font-semibold text-slate-900',
+                  !title && 'sr-only'
+                )}
+              >
+                {title ?? 'Dialog'}
+              </Dialog.Title>
+              {description ? (
+                <Dialog.Description className="mt-1 text-sm text-slate-500">
+                  {description}
+                </Dialog.Description>
+              ) : (
+                <Dialog.Description className="sr-only">
+                  {title ?? 'Dialog'}
+                </Dialog.Description>
               )}
             </div>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
-            >
-              <X className="h-5 w-5" />
-            </button>
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+                aria-label="Close dialog"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </Dialog.Close>
           </div>
-        )}
 
-        {/* Content */}
-        <div className="px-6 py-4">{children}</div>
-      </div>
-    </div>
+          <div className="px-6 py-5">{children}</div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }

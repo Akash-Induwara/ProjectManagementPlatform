@@ -9,6 +9,15 @@ interface StatCardProps {
   subtitle?: string
 }
 
+const colors = {
+  blue: 'bg-blue-50 text-blue-600',
+  green: 'bg-emerald-50 text-emerald-600',
+  yellow: 'bg-amber-50 text-amber-600',
+  red: 'bg-rose-50 text-rose-600',
+  purple: 'bg-indigo-50 text-indigo-600',
+  gray: 'bg-slate-100 text-slate-600',
+}
+
 export function StatCard({
   title,
   value,
@@ -16,34 +25,31 @@ export function StatCard({
   color = 'blue',
   subtitle,
 }: StatCardProps) {
-  const colors = {
-    blue: 'bg-blue-50 text-blue-600',
-    green: 'bg-green-50 text-green-600',
-    yellow: 'bg-yellow-50 text-yellow-600',
-    red: 'bg-red-50 text-red-600',
-    purple: 'bg-purple-50 text-purple-600',
-    gray: 'bg-gray-50 text-gray-600',
-  }
-
   return (
-    <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-5">
-      <div className="flex items-center justify-between">
-        <div className="flex-1">
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-          <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
-          {subtitle && (
-            <p className="text-xs text-gray-500 mt-1">{subtitle}</p>
-          )}
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-900/[0.03] sm:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-slate-500 sm:text-sm">
+            {title}
+          </p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums sm:mt-2 sm:text-3xl">
+            {value}
+          </p>
         </div>
-        <div
+        <span
           className={cn(
-            'h-12 w-12 rounded-lg flex items-center justify-center',
+            'grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-10 sm:w-10',
             colors[color]
           )}
         >
-          <Icon className="h-6 w-6" />
-        </div>
+          <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+        </span>
       </div>
+      {subtitle && (
+        <p className="mt-2.5 text-[11px] leading-snug text-slate-500 sm:mt-3 sm:text-xs">
+          {subtitle}
+        </p>
+      )}
     </div>
   )
 }

@@ -25,40 +25,38 @@ export function KanbanColumn({
   const { setNodeRef, isOver } = useDroppable({ id })
 
   return (
-    <div className="flex flex-col bg-gray-50 rounded-lg min-w-[280px] w-full">
-      {/* Header */}
-      <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+    <section className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/80">
+      <div className="flex items-center justify-between px-3 py-2.5">
         <div className="flex items-center gap-2">
-          <div className={cn('h-2.5 w-2.5 rounded-full', color)} />
-          <h3 className="font-semibold text-sm text-gray-900">{title}</h3>
-          <span className="text-xs font-medium text-gray-500 bg-white px-2 py-0.5 rounded-full">
-            {tasks.length}
-          </span>
+          <span className={cn('h-2 w-2 rounded-full', color)} aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-slate-700">{title}</h3>
         </div>
+        <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium text-slate-500 ring-1 ring-inset ring-slate-200 tabular-nums">
+          {tasks.length}
+        </span>
       </div>
 
-      {/* Tasks container */}
       <div
         ref={setNodeRef}
         className={cn(
-          'flex-1 p-2 space-y-2 overflow-y-auto min-h-[200px] max-h-[calc(100vh-280px)]',
-          'transition-colors',
-          isOver && 'bg-blue-50/50'
+          'flex min-h-[180px] flex-1 flex-col gap-2 overflow-y-auto p-2 transition-colors',
+          isOver && 'bg-blue-50/60'
         )}
       >
         <SortableContext
-          items={tasks.map((t) => t.id)}
+          items={tasks.map((task) => task.id)}
           strategy={verticalListSortingStrategy}
         >
           {tasks.length === 0 ? (
             <div
               className={cn(
-                'flex items-center justify-center h-32 rounded-lg border-2 border-dashed',
-                'text-xs text-gray-400',
-                isOver ? 'border-blue-400 bg-blue-50' : 'border-gray-300'
+                'flex flex-1 items-center justify-center rounded-lg border border-dashed px-3 py-8 text-center text-xs',
+                isOver
+                  ? 'border-blue-400 bg-blue-50 text-blue-700'
+                  : 'border-slate-200 text-slate-500'
               )}
             >
-              {isOver ? 'Drop here' : 'No tasks'}
+              {isOver ? 'Drop the card here' : 'No tasks in this column'}
             </div>
           ) : (
             tasks.map((task) => (
@@ -71,6 +69,6 @@ export function KanbanColumn({
           )}
         </SortableContext>
       </div>
-    </div>
+    </section>
   )
 }

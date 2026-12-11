@@ -12,18 +12,17 @@ export function Badge({
   className,
 }: BadgeProps) {
   const variants = {
-    default: 'bg-gray-100 text-gray-700',
-    success: 'bg-green-100 text-green-700',
-    warning: 'bg-yellow-100 text-yellow-700',
-    danger: 'bg-red-100 text-red-700',
-    info: 'bg-blue-100 text-blue-700',
+    default: 'bg-slate-100 text-slate-700 ring-slate-200',
+    success: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    warning: 'bg-amber-50 text-amber-700 ring-amber-200',
+    danger: 'bg-rose-50 text-rose-700 ring-rose-200',
+    info: 'bg-blue-50 text-blue-700 ring-blue-200',
   }
 
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2.5 py-0.5 rounded-full',
-        'text-xs font-medium',
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
         variants[variant],
         className
       )}
@@ -33,41 +32,52 @@ export function Badge({
   )
 }
 
-// Project status badge with automatic color
+const PROJECT_STATUS = {
+  Active: { label: 'Active', variant: 'info', dot: 'bg-blue-500' },
+  OnHold: { label: 'On Hold', variant: 'warning', dot: 'bg-amber-500' },
+  Completed: { label: 'Completed', variant: 'success', dot: 'bg-emerald-500' },
+  Archived: { label: 'Archived', variant: 'default', dot: 'bg-slate-400' },
+} as const
+
 interface ProjectStatusBadgeProps {
-  status: 'Active' | 'OnHold' | 'Completed' | 'Archived'
+  status: keyof typeof PROJECT_STATUS
 }
 
 export function ProjectStatusBadge({ status }: ProjectStatusBadgeProps) {
-  const variantMap = {
-    Active: 'info' as const,
-    OnHold: 'warning' as const,
-    Completed: 'success' as const,
-    Archived: 'default' as const,
-  }
+  const config = PROJECT_STATUS[status]
 
-  const labelMap = {
-    Active: 'Active',
-    OnHold: 'On Hold',
-    Completed: 'Completed',
-    Archived: 'Archived',
-  }
-
-  return <Badge variant={variantMap[status]}>{labelMap[status]}</Badge>
+  return (
+    <Badge variant={config.variant}>
+      <span
+        className={cn('h-1.5 w-1.5 rounded-full', config.dot)}
+        aria-hidden="true"
+      />
+      {config.label}
+    </Badge>
+  )
 }
 
-// Task priority badge
+const TASK_PRIORITY = {
+  Low: { variant: 'default', dot: 'bg-slate-400' },
+  Medium: { variant: 'info', dot: 'bg-blue-500' },
+  High: { variant: 'warning', dot: 'bg-amber-500' },
+  Critical: { variant: 'danger', dot: 'bg-rose-500' },
+} as const
+
 interface TaskPriorityBadgeProps {
-  priority: 'Low' | 'Medium' | 'High' | 'Critical'
+  priority: keyof typeof TASK_PRIORITY
 }
 
 export function TaskPriorityBadge({ priority }: TaskPriorityBadgeProps) {
-  const variantMap = {
-    Low: 'default' as const,
-    Medium: 'info' as const,
-    High: 'warning' as const,
-    Critical: 'danger' as const,
-  }
+  const config = TASK_PRIORITY[priority]
 
-  return <Badge variant={variantMap[priority]}>{priority}</Badge>
+  return (
+    <Badge variant={config.variant}>
+      <span
+        className={cn('h-1.5 w-1.5 rounded-full', config.dot)}
+        aria-hidden="true"
+      />
+      {priority}
+    </Badge>
+  )
 }

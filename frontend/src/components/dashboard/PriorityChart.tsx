@@ -3,7 +3,6 @@ import {
   Pie,
   Cell,
   ResponsiveContainer,
-  Legend,
   Tooltip,
 } from 'recharts'
 import { Card, CardContent, CardHeader } from '@/components/ui'
@@ -15,73 +14,86 @@ interface PriorityChartProps {
 
 const PRIORITY_COLORS: Record<string, string> = {
   Low: '#94a3b8',
-  Medium: '#3b82f6',
+  Medium: '#2563eb',
   High: '#f59e0b',
-  Critical: '#ef4444',
+  Critical: '#e11d48',
 }
 
+const PRIORITY_ORDER = ['Critical', 'High', 'Medium', 'Low']
+
 export function PriorityChart({ data }: PriorityChartProps) {
-  const chartData = data.map((item) => ({
-    name: item.priority,
-    value: item.count,
-    color: PRIORITY_COLORS[item.priority] || '#94a3b8',
-  }))
+  const chartData = [...data]
+    .sort(
+      (a, b) =>
+        PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority)
+    )
+    .map((item) => ({
+      name: item.priority,
+      value: item.count,
+      color: PRIORITY_COLORS[item.priority] || '#94a3b8',
+    }))
 
   const total = chartData.reduce((sum, item) => sum + item.value, 0)
-
-  if (total === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <h3 className="font-semibold text-gray-900">Tasks by Priority</h3>
-        </CardHeader>
-        <CardContent>
-          <div className="h-[280px] flex items-center justify-center text-gray-400 text-sm">
-            No tasks yet
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
 
   return (
     <Card>
       <CardHeader>
-        <h3 className="font-semibold text-gray-900">Tasks by Priority</h3>
-        <p className="text-sm text-gray-500 mt-1">
-          Distribution across priorities
+        <h3 className="font-semibold text-slate-900">Tasks by Priority</h3>
+        <p className="mt-0.5 text-sm text-slate-500">
+          Where the pressure is right now
         </p>
       </CardHeader>
       <CardContent>
-        <ResponsiveContainer width="100%" height={280}>
-          <PieChart>
-            <Pie
-              data={chartData}
-              cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={90}
-              paddingAngle={2}
-              dataKey="value"
-            >
-              {chartData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
+        {total === 0 ? (
+          <div className="flex h-[280px] items-center justify-center text-sm text-slate-400">
+            No tasks yet
+          </div>
+        ) : (
+          <>
+            <ResponsiveContainer width="100%" height={252}>
+              <PieChart>
+                <Pie
+                  data={chartData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={62}
+                  outerRadius={92}
+                  paddingAngle={2}
+                  dataKey="value"
+                  stroke="none"
+                >
+                  {chartData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: '10px',
+                    border: '1px solid #e2e8f0',
+                    fontSize: '12px',
+                    boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+
+            <ul className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
+              {chartData.map((entry) => (
+                <li key={entry.name} className="flex items-center gap-1.5">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: entry.color }}
+                    aria-hidden="true"
+                  />
+                  {entry.name}
+                  <span className="font-medium text-slate-900 tabular-nums">
+                    {entry.value}
+                  </span>
+                </li>
               ))}
-            </Pie>
-            <Tooltip
-              contentStyle={{
-                borderRadius: '8px',
-                border: '1px solid #e2e8f0',
-                fontSize: '12px',
-              }}
-            />
-            <Legend
-              verticalAlign="bottom"
-              iconType="circle"
-              wrapperStyle={{ fontSize: '12px' }}
-            />
-          </PieChart>
-        </ResponsiveContainer>
+            </ul>
+          </>
+        )}
       </CardContent>
     </Card>
   )

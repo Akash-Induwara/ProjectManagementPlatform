@@ -110,6 +110,12 @@ namespace ProjectManagement.Infrastructure.Services
             if (request.Description != null)
                 task.Description = request.Description;
 
+            if (!string.IsNullOrEmpty(request.Status) &&
+                Enum.TryParse<ProjectTaskStatus>(request.Status, true, out var taskStatus))
+            {
+                task.Status = taskStatus;
+            }
+
             if (!string.IsNullOrEmpty(request.Priority) &&
                 Enum.TryParse<TaskPriority>(request.Priority, true, out var priority))
             {

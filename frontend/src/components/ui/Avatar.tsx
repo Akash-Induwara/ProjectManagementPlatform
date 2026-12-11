@@ -7,40 +7,50 @@ interface AvatarProps {
   className?: string
 }
 
-export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
-  const sizes = {
-    sm: 'h-8 w-8 text-xs',
-    md: 'h-10 w-10 text-sm',
-    lg: 'h-12 w-12 text-base',
-  }
+const sizes = {
+  sm: 'h-8 w-8 text-xs',
+  md: 'h-10 w-10 text-sm',
+  lg: 'h-12 w-12 text-base',
+}
 
-  const initials = name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2)
+export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
+  const initials =
+    name
+      .trim()
+      .split(/\s+/)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2) || '?'
 
   if (src) {
     return (
       <img
         src={src}
         alt={name}
-        className={cn('rounded-full object-cover', sizes[size], className)}
+        width={48}
+        height={48}
+        loading="lazy"
+        className={cn(
+          'shrink-0 rounded-full object-cover ring-2 ring-white',
+          sizes[size],
+          className
+        )}
       />
     )
   }
 
   return (
-    <div
+    <span
       className={cn(
-        'rounded-full bg-gradient-to-br from-blue-500 to-purple-600',
-        'flex items-center justify-center font-medium text-white',
+        'grid shrink-0 place-items-center rounded-full bg-slate-800 font-medium text-white ring-2 ring-white',
         sizes[size],
         className
       )}
+      aria-hidden="true"
+      translate="no"
     >
       {initials}
-    </div>
+    </span>
   )
 }

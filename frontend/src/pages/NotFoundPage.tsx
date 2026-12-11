@@ -1,29 +1,39 @@
 import { Link } from 'react-router-dom'
-import { Home, AlertTriangle } from 'lucide-react'
+import { Compass, FolderKanban, Home } from 'lucide-react'
 import { Button } from '@/components/ui'
 
 export function NotFoundPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="text-center max-w-md">
-        <div className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-red-50 mb-6">
-          <AlertTriangle className="h-10 w-10 text-red-600" />
+    <div className="flex min-h-[60vh] items-center justify-center py-12">
+      <div className="max-w-md text-center">
+        <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
+          <Compass className="h-8 w-8 text-slate-500" aria-hidden="true" />
         </div>
 
-        <h1 className="text-6xl font-bold text-gray-900 mb-2">404</h1>
-        <h2 className="text-2xl font-semibold text-gray-900 mb-3">
-          Page Not Found
-        </h2>
-        <p className="text-gray-600 mb-8">
-          The page you're looking for doesn't exist or has been moved.
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+          Error 404
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
+          This page moved or never existed
+        </h1>
+        <p className="mt-2 text-sm text-slate-500">
+          Check the address, or head back to your workspace.
         </p>
 
-        <Link to="/dashboard">
-          <Button>
-            <Home className="h-4 w-4" />
-            Back to Dashboard
-          </Button>
-        </Link>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link to="/dashboard">
+            <Button>
+              <Home className="h-4 w-4" aria-hidden="true" />
+              Back to Dashboard
+            </Button>
+          </Link>
+          <Link to="/projects">
+            <Button variant="outline">
+              <FolderKanban className="h-4 w-4" aria-hidden="true" />
+              View Projects
+            </Button>
+          </Link>
+        </div>
       </div>
     </div>
   )

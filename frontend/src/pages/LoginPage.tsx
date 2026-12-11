@@ -2,12 +2,17 @@ import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Button, Input, Card, CardContent, CardHeader } from '@/components/ui'
+import { ArrowRight } from 'lucide-react'
+import { Button, Input } from '@/components/ui'
+import { AuthShell } from '@/components/auth/AuthShell'
 import { useLogin } from '@/hooks/useAuthMutations'
 
+const DEMO_EMAIL = 'demo@projecthub.dev'
+const DEMO_PASSWORD = 'Demo123!'
+
 const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string().email('Enter a valid email address'),
+  password: z.string().min(1, 'Enter your password'),
 })
 
 type LoginFormData = z.infer<typeof loginSchema>
@@ -32,58 +37,84 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900">
-              Welcome Back
-            </h1>
-            <p className="text-sm text-gray-500 mt-1">
-              Sign in to your account to continue
-            </p>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <Input
-              id="email"
-              type="email"
-              label="Email"
-              placeholder="you@example.com"
-              error={errors.email?.message}
-              {...register('email')}
-            />
+    <AuthShell>
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Welcome back
+        </h2>
+        <p className="mt-1.5 text-sm text-slate-500">
+          Sign in to your workspace to keep things moving.
+        </p>
 
-            <Input
-              id="password"
-              type="password"
-              label="Password"
-              placeholder="••••••••"
-              error={errors.password?.message}
-              {...register('password')}
-            />
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4">
+          <Input
+            id="email"
+            type="email"
+            label="Email"
+            placeholder="you@example.com"
+            autoComplete="email"
+            spellCheck={false}
+            error={errors.email?.message}
+            {...register('email')}
+          />
 
-            <Button
-              type="submit"
-              className="w-full"
-              isLoading={loginMutation.isPending}
-            >
-              Sign In
-            </Button>
-          </form>
+          <Input
+            id="password"
+            type="password"
+            label="Password"
+            placeholder="••••••••"
+            autoComplete="current-password"
+            error={errors.password?.message}
+            {...register('password')}
+          />
 
-          <div className="mt-6 text-center text-sm text-gray-600">
-            Don't have an account?{' '}
-            <Link
-              to="/register"
-              className="text-blue-600 hover:text-blue-700 font-medium"
-            >
-              Create one
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            isLoading={loginMutation.isPending}
+          >
+            Sign In
+            {!loginMutation.isPending && (
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            )}
+          </Button>
+        </form>
+
+        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Demo workspace
+          </p>
+          <p className="mt-1.5 text-sm text-slate-600">
+            {DEMO_EMAIL} · {DEMO_PASSWORD}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            onClick={() =>
+              loginMutation.mutate({
+                email: DEMO_EMAIL,
+                password: DEMO_PASSWORD,
+              })
+            }
+            isLoading={loginMutation.isPending}
+          >
+            Explore the Demo
+          </Button>
+        </div>
+
+        <p className="mt-8 text-center text-sm text-slate-600">
+          New here?{' '}
+          <Link
+            to="/register"
+            className="font-medium text-blue-700 underline-offset-4 hover:underline"
+          >
+            Create an account
+          </Link>
+        </p>
+      </div>
+    </AuthShell>
   )
 }

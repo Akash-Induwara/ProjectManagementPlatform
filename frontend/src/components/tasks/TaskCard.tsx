@@ -1,7 +1,7 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Calendar, GripVertical } from 'lucide-react'
-import { format } from 'date-fns'
+import { format, isPast, isToday } from 'date-fns'
 import { Avatar } from '@/components/ui/Avatar'
 import { TaskPriorityBadge } from '@/components/ui/Badge'
 import { cn } from '@/lib/utils'
@@ -14,70 +14,74 @@ interface TaskCardProps {
 }
 
 export function TaskCard({ task, isDragging, onClick }: TaskCardProps) {
-  const isOverdue =
+  const overdue =
     task.dueDate &&
-    new Date(task.dueDate) < new Date() &&
+    isPast(new Date(task.dueDate)) &&
+    !isToday(new Date(task.dueDate)) &&
     task.status !== 'Done'
 
   return (
-    <div
+    <button
+      type="button"
       onClick={() => onClick?.(task)}
+      disabled={!onClick}
       className={cn(
-        'bg-white rounded-lg border border-gray-200 p-3 cursor-pointer',
-        'hover:shadow-md hover:border-blue-300 transition-all',
-        isDragging && 'shadow-2xl rotate-2 opacity-90'
+        'w-full rounded-lg border border-slate-200 bg-white p-3 text-left',
+        'transition-[border-color,box-shadow] duration-150',
+        onClick &&
+          'cursor-pointer hover:border-blue-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40',
+        isDragging && 'rotate-2 opacity-90 shadow-2xl'
       )}
     >
-      {/* Header */}
-      <div className="flex items-start justify-between gap-2 mb-2">
-        <h4 className="text-sm font-medium text-gray-900 line-clamp-2 flex-1">
+      <div className="flex items-start justify-between gap-2">
+        <h4 className="line-clamp-2 flex-1 text-sm font-medium text-slate-900">
           {task.title}
         </h4>
         <TaskPriorityBadge priority={task.priority} />
       </div>
 
-      {/* Description */}
       {task.description && (
-        <p className="text-xs text-gray-500 line-clamp-2 mb-3">
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
           {task.description}
         </p>
       )}
 
-      {/* Footer */}
-      <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-        <div className="flex items-center gap-2 text-xs text-gray-500">
+      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
+        <div className="flex items-center gap-2 text-xs text-slate-500">
           {task.dueDate && (
-            <div
+            <span
               className={cn(
-                'flex items-center gap-1',
-                isOverdue && 'text-red-600 font-medium'
+                'inline-flex items-center gap-1',
+                overdue && 'font-medium text-rose-600'
               )}
             >
-              <Calendar className="h-3 w-3" />
-              <span>{format(new Date(task.dueDate), 'MMM d')}</span>
-            </div>
+              <Calendar className="h-3 w-3" aria-hidden="true" />
+              {format(new Date(task.dueDate), 'MMM d')}
+            </span>
           )}
-          {task.storyPoints && (
-            <span className="px-1.5 py-0.5 bg-gray-100 rounded text-[10px] font-medium">
+          {task.storyPoints != null && (
+            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
               {task.storyPoints} SP
             </span>
           )}
         </div>
 
         {task.assignee && (
-          <Avatar
-            name={task.assignee.fullName}
-            src={task.assignee.profilePictureUrl}
-            size="sm"
-            className="h-6 w-6 text-[10px]"
-          />
+          <>
+            <span className="sr-only">Assigned to {task.assignee.fullName}</span>
+            <Avatar
+              name={task.assignee.fullName}
+              src={task.assignee.profilePictureUrl}
+              size="sm"
+              className="h-6 w-6 text-[10px]"
+            />
+          </>
         )}
       </div>
-    </div>
+    </button>
   )
 }
 
-// Sortable version for drag & drop
 interface SortableTaskCardProps {
   task: ProjectTask
   onClick?: (task: ProjectTask) => void
@@ -100,26 +104,23 @@ export function SortableTaskCard({ task, onClick }: SortableTaskCardProps) {
   }
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className="relative group"
-      {...attributes}
-    >
-      {/* Drag handle - appears on hover */}
-      <div
+    <div ref={setNodeRef} style={style} className="group relative">
+      <button
+        type="button"
+        {...attributes}
         {...listeners}
         className={cn(
-          'absolute left-1 top-1/2 -translate-y-1/2 z-10 p-1',
-          'opacity-0 group-hover:opacity-100 transition-opacity',
-          'cursor-grab active:cursor-grabbing',
-          'text-gray-400 hover:text-gray-600'
+          'absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded p-1',
+          'cursor-grab text-slate-400 transition-opacity',
+          'hover:text-slate-600 focus-visible:opacity-100 active:cursor-grabbing',
+          '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100'
         )}
+        aria-label={`Reorder ${task.title}`}
       >
-        <GripVertical className="h-4 w-4" />
-      </div>
+        <GripVertical className="h-4 w-4" aria-hidden="true" />
+      </button>
 
-      <div className="pl-6">
+      <div className="pl-5">
         <TaskCard task={task} isDragging={isDragging} onClick={onClick} />
       </div>
     </div>

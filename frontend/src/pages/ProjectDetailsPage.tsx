@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
+import { format } from 'date-fns'
 import {
   ArrowLeft,
-  Plus,
   Calendar,
-  MoreVertical,
+  CheckCircle2,
+  Pencil,
+  Plus,
   Trash2,
 } from 'lucide-react'
-import { format } from 'date-fns'
 import { Button } from '@/components/ui'
 import { Card, CardContent } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
@@ -34,7 +35,7 @@ export function ProjectDetailsPage() {
   const handleDelete = () => {
     if (
       confirm(
-        'Are you sure you want to delete this project? This action cannot be undone.'
+        'Delete this project? Tasks inside it will be removed from your workspace. This cannot be undone.'
       )
     ) {
       deleteMutation.mutate(id!, {
@@ -45,127 +46,168 @@ export function ProjectDetailsPage() {
 
   if (projectLoading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-8 bg-gray-200 rounded w-1/4" />
-        <div className="h-32 bg-gray-200 rounded" />
-        <div className="h-96 bg-gray-200 rounded" />
+      <div className="animate-pulse space-y-6">
+        <div className="h-4 w-36 rounded bg-slate-200" />
+        <div className="h-40 rounded-xl border border-slate-200 bg-white" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {[...Array(4)].map((_, index) => (
+            <div key={index} className="h-72 rounded-xl bg-slate-100" />
+          ))}
+        </div>
       </div>
     )
   }
 
   if (!project) {
     return (
-      <div className="text-center py-12">
-        <p className="text-gray-500">Project not found</p>
-        <Link to="/projects" className="text-blue-600 hover:underline mt-2 inline-block">
-          Back to projects
+      <div className="py-16 text-center">
+        <p className="text-lg font-semibold text-slate-900">Project not found</p>
+        <p className="mt-1 text-sm text-slate-500">
+          It may have been deleted, or the link is out of date.
+        </p>
+        <Link to="/projects" className="mt-6 inline-block">
+          <Button variant="outline">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to Projects
+          </Button>
         </Link>
       </div>
     )
   }
 
+  const progress = project.taskCount
+    ? Math.round((project.completedTaskCount / project.taskCount) * 100)
+    : 0
+
   return (
     <div className="space-y-6">
-      {/* Back link */}
       <Link
         to="/projects"
-        className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
+        className="inline-flex items-center gap-2 text-sm text-slate-600 transition-colors hover:text-slate-900"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to projects
       </Link>
 
-      {/* Project Header */}
       <Card>
-        <CardContent>
-          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <span className="text-xs font-mono text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                  {project.projectKey}
-                </span>
-                <ProjectStatusBadge status={project.status} />
+        <CardContent className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0 flex-1">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-wide text-slate-600">
+                {project.projectKey}
+              </span>
+              <ProjectStatusBadge status={project.status} />
+            </div>
+
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+              {project.name}
+            </h1>
+
+            {project.description && (
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">
+                {project.description}
+              </p>
+            )}
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600">
+              <div className="flex items-center gap-2">
+                <Avatar
+                  name={project.owner.fullName}
+                  src={project.owner.profilePictureUrl}
+                  size="sm"
+                  className="h-6 w-6 text-[10px]"
+                />
+                <span>{project.owner.fullName}</span>
               </div>
 
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                {project.name}
-              </h1>
-
-              {project.description && (
-                <p className="text-gray-600 mb-4">{project.description}</p>
+              {project.startDate && (
+                <div className="flex items-center gap-1.5">
+                  <Calendar className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                  <span>
+                    {format(new Date(project.startDate), 'MMM d, yyyy')}
+                    {project.endDate &&
+                      ` – ${format(new Date(project.endDate), 'MMM d, yyyy')}`}
+                  </span>
+                </div>
               )}
 
-              {/* Meta info */}
-              <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
-                <div className="flex items-center gap-2">
-                  <Avatar
-                    name={project.owner.fullName}
-                    src={project.owner.profilePictureUrl}
-                    size="sm"
-                    className="h-6 w-6 text-[10px]"
-                  />
-                  <span>{project.owner.fullName}</span>
-                </div>
-
-                {project.startDate && (
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4 text-gray-400" />
-                    <span>
-                      {format(new Date(project.startDate), 'MMM d, yyyy')}
-                      {project.endDate &&
-                        ` - ${format(new Date(project.endDate), 'MMM d, yyyy')}`}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-1.5">
-                  <span className="font-medium text-gray-900">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2
+                  className="h-4 w-4 text-emerald-500"
+                  aria-hidden="true"
+                />
+                <span>
+                  <span className="font-medium text-slate-900">
                     {project.completedTaskCount}/{project.taskCount}
-                  </span>
-                  <span>tasks completed</span>
-                </div>
+                  </span>{' '}
+                  tasks done
+                </span>
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center gap-2">
-              <Button onClick={() => setIsTaskModalOpen(true)}>
-                <Plus className="h-4 w-4" />
-                Add Task
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setIsEditModalOpen(true)}
-              >
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="outline"
-                onClick={handleDelete}
-                isLoading={deleteMutation.isPending}
-                className="text-red-600 hover:bg-red-50 hover:text-red-700"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+            <div className="mt-4 max-w-md">
+              <div className="mb-1.5 flex items-center justify-between text-xs text-slate-500">
+                <span>Progress</span>
+                <span className="font-medium text-slate-700 tabular-nums">
+                  {progress}%
+                </span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-blue-600"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
             </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <Button onClick={() => setIsTaskModalOpen(true)}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add Task
+            </Button>
+            <Button variant="outline" onClick={() => setIsEditModalOpen(true)}>
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+              Edit
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleDelete}
+              isLoading={deleteMutation.isPending}
+              className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+              aria-label="Delete project"
+              title="Delete project"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+            </Button>
           </div>
         </CardContent>
       </Card>
 
-      {/* Kanban Board */}
       <div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Tasks</h2>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">Tasks</h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              Drag a card between columns to update its status, or open it for details.
+            </p>
+          </div>
+          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 tabular-nums">
+            {tasks?.length ?? 0} tasks
+          </span>
+        </div>
+
         {tasksLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[...Array(4)].map((_, i) => (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {[...Array(4)].map((_, index) => (
               <div
-                key={i}
-                className="bg-gray-50 rounded-lg p-4 animate-pulse min-h-[300px]"
+                key={index}
+                className="min-h-[300px] animate-pulse rounded-xl bg-slate-100 p-4"
               >
-                <div className="h-5 bg-gray-200 rounded w-24 mb-4" />
+                <div className="mb-4 h-5 w-24 rounded bg-slate-200" />
                 <div className="space-y-2">
-                  {[...Array(2)].map((_, j) => (
-                    <div key={j} className="h-24 bg-gray-200 rounded" />
+                  {[...Array(2)].map((_, cardIndex) => (
+                    <div key={cardIndex} className="h-24 rounded-lg bg-white" />
                   ))}
                 </div>
               </div>
@@ -180,7 +222,6 @@ export function ProjectDetailsPage() {
         )}
       </div>
 
-      {/* Task Details Modal */}
       <TaskDetailsModal
         key={selectedTask?.id}
         isOpen={!!selectedTask}
@@ -195,14 +236,11 @@ export function ProjectDetailsPage() {
         project={project}
       />
 
-      {/* Create Task Modal */}
       <CreateTaskModal
         isOpen={isTaskModalOpen}
         onClose={() => setIsTaskModalOpen(false)}
         projectId={id!}
       />
     </div>
-
-    
   )
 }

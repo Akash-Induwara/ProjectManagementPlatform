@@ -3,12 +3,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Modal } from '@/components/ui/Modal'
-import { Button, Input } from '@/components/ui'
+import { Button, Input, Select, Textarea } from '@/components/ui'
 import { useUpdateProject } from '@/hooks/useProjects'
 import type { Project } from '@/types'
 
 const projectSchema = z.object({
-  name: z.string().min(3, 'Name must be at least 3 characters').max(100),
+  name: z.string().min(3, 'Use at least 3 characters').max(100),
   description: z.string().max(500).optional(),
   status: z.enum(['Active', 'OnHold', 'Completed', 'Archived']),
   startDate: z.string().optional(),
@@ -80,58 +80,48 @@ export function UpdateProjectModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Edit Project"
-      description="Update project details"
+      description="Update the project details and status."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
           id="edit-name"
-          label="Project Name"
+          label="Project name"
           error={errors.name?.message}
           {...register('name')}
         />
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Description
-          </label>
-          <textarea
-            rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-            {...register('description')}
-          />
-        </div>
+        <Textarea
+          id="edit-description"
+          label="Description"
+          error={errors.description?.message}
+          {...register('description')}
+        />
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Status
-          </label>
-          <select
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            {...register('status')}
-          >
-            <option value="Active">Active</option>
-            <option value="OnHold">On Hold</option>
-            <option value="Completed">Completed</option>
-            <option value="Archived">Archived</option>
-          </select>
-        </div>
+        <Select id="edit-status" label="Status" {...register('status')}>
+          <option value="Active">Active</option>
+          <option value="OnHold">On Hold</option>
+          <option value="Completed">Completed</option>
+          <option value="Archived">Archived</option>
+        </Select>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
             id="edit-start"
             type="date"
-            label="Start Date"
+            label="Start date"
+            error={errors.startDate?.message}
             {...register('startDate')}
           />
           <Input
             id="edit-end"
             type="date"
-            label="End Date"
+            label="End date"
+            error={errors.endDate?.message}
             {...register('endDate')}
           />
         </div>
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+        <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel
           </Button>

@@ -22,42 +22,45 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const variants = {
       primary:
-        'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500 disabled:bg-blue-400',
+        'bg-blue-600 text-white shadow-sm hover:bg-blue-700 focus-visible:ring-blue-500/40',
       secondary:
-        'bg-gray-100 text-gray-900 hover:bg-gray-200 focus:ring-gray-400',
+        'bg-slate-100 text-slate-900 hover:bg-slate-200 focus-visible:ring-slate-400/40',
       outline:
-        'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:ring-blue-500',
-      ghost: 'text-gray-700 hover:bg-gray-100 focus:ring-gray-400',
+        'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-blue-500/30',
+      ghost:
+        'text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400/40',
       danger:
-        'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500 disabled:bg-red-400',
+        'bg-rose-600 text-white shadow-sm hover:bg-rose-700 focus-visible:ring-rose-500/40',
     }
 
     const sizes = {
-      sm: 'px-3 py-1.5 text-sm',
-      md: 'px-4 py-2 text-sm',
-      lg: 'px-6 py-3 text-base',
+      sm: 'h-8 px-3 text-xs',
+      md: 'h-9 px-4 text-sm',
+      lg: 'h-11 px-6 text-sm',
     }
 
     return (
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-lg font-medium',
-          'transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2',
+          'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium',
+          'transition-colors duration-150',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
           'disabled:cursor-not-allowed disabled:opacity-60',
           variants[variant],
           sizes[size],
           className
         )}
         disabled={disabled || isLoading}
+        aria-busy={isLoading || undefined}
         {...props}
       >
         {isLoading && (
           <svg
-            className="animate-spin h-4 w-4"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
+            className="h-4 w-4 animate-spin"
             viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
           >
             <circle
               className="opacity-25"

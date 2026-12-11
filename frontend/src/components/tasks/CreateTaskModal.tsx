@@ -2,12 +2,12 @@ import { useForm, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Modal } from '@/components/ui/Modal'
-import { Button, Input } from '@/components/ui'
+import { Button, Input, Select, Textarea } from '@/components/ui'
 import { useCreateTask } from '@/hooks/useTasks'
 import { useUsers } from '@/hooks/useUsers'
 
 const taskSchema = z.object({
-  title: z.string().min(3, 'Title must be at least 3 characters').max(200),
+  title: z.string().min(3, 'Use at least 3 characters').max(200),
   description: z.string().max(1000).optional(),
   priority: z.enum(['Low', 'Medium', 'High', 'Critical']),
   dueDate: z.string().optional(),
@@ -44,8 +44,8 @@ export function CreateTaskModal({
     reset,
     formState: { errors },
   } = useForm<TaskFormData>({
-    // zod v4 types z.coerce.number() input as unknown, which doesn't match the
-    // form shape expected by @hookform/resolvers v5 — runtime behavior is unchanged
+    // zod v4 types z.coerce.number() input as unknown, which does not match the
+    // form shape expected by @hookform/resolvers v5. Runtime behaviour is unchanged.
     resolver: zodResolver(taskSchema) as unknown as Resolver<TaskFormData>,
     defaultValues: {
       title: '',
@@ -63,9 +63,7 @@ export function CreateTaskModal({
         title: data.title,
         description: data.description || undefined,
         priority: data.priority,
-        dueDate: data.dueDate
-          ? new Date(data.dueDate).toISOString()
-          : undefined,
+        dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
         storyPoints: data.storyPoints || undefined,
         projectId,
         assigneeId: data.assigneeId || undefined,
@@ -88,85 +86,55 @@ export function CreateTaskModal({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Create New Task"
-      description="Add a task to this project"
+      title="Create Task"
+      description="Add a task to this project."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
           id="title"
-          label="Task Title"
-          placeholder="e.g., Design homepage mockup"
+          label="Task title"
+          placeholder="e.g. Design the pricing page"
           error={errors.title?.message}
           {...register('title')}
         />
 
-        <div>
-          <label
-            htmlFor="description"
-            className="block text-sm font-medium text-gray-700 mb-1.5"
-          >
-            Description (optional)
-          </label>
-          <textarea
-            id="description"
-            rows={3}
-            placeholder="Add more details..."
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-            {...register('description')}
-          />
-        </div>
+        <Textarea
+          id="description"
+          label="Description"
+          placeholder="Add context, acceptance criteria or links…"
+          error={errors.description?.message}
+          {...register('description')}
+        />
 
-        {/* Assignee Dropdown */}
-        <div>
-          <label
-            htmlFor="assigneeId"
-            className="block text-sm font-medium text-gray-700 mb-1.5"
-          >
-            Assign To (optional)
-          </label>
-          <select
-            id="assigneeId"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            disabled={usersLoading}
-            {...register('assigneeId')}
-          >
-            <option value="">Unassigned</option>
-            {users?.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.fullName} ({user.role})
-              </option>
-            ))}
-          </select>
-          <p className="mt-1 text-xs text-gray-500">
-            Leave empty to keep it unassigned
-          </p>
-        </div>
+        <Select
+          id="assigneeId"
+          label="Assignee"
+          disabled={usersLoading}
+          {...register('assigneeId')}
+        >
+          <option value="">Unassigned</option>
+          {users?.map((user) => (
+            <option key={user.id} value={user.id}>
+              {user.fullName} ({user.role})
+            </option>
+          ))}
+        </Select>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label
-              htmlFor="priority"
-              className="block text-sm font-medium text-gray-700 mb-1.5"
-            >
-              Priority
-            </label>
-            <select
-              id="priority"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              {...register('priority')}
-            >
-              <option value="Low">Low</option>
-              <option value="Medium">Medium</option>
-              <option value="High">High</option>
-              <option value="Critical">Critical</option>
-            </select>
-          </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Select id="priority" label="Priority" {...register('priority')}>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+          </Select>
 
           <Input
             id="storyPoints"
             type="number"
-            label="Story Points"
-            placeholder="e.g., 5"
+            min={0}
+            max={100}
+            label="Story points"
+            placeholder="e.g. 5"
             error={errors.storyPoints?.message}
             {...register('storyPoints')}
           />
@@ -175,11 +143,12 @@ export function CreateTaskModal({
         <Input
           id="dueDate"
           type="date"
-          label="Due Date (optional)"
+          label="Due date"
+          error={errors.dueDate?.message}
           {...register('dueDate')}
         />
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+        <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
           <Button type="button" variant="outline" onClick={handleClose}>
             Cancel
           </Button>

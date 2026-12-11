@@ -1,107 +1,116 @@
-import { useState, useRef, useEffect } from 'react'
-import { Menu, LogOut, User as UserIcon, ChevronDown } from 'lucide-react'
+import { Menu, LogOut, Settings, ChevronDown, ChevronRight } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useAuth } from '@/hooks/useAuth'
 import { Avatar } from '@/components/ui/Avatar'
-import { cn } from '@/lib/utils'
 
 interface HeaderProps {
   onMenuClick: () => void
 }
 
+const SECTION_BY_PATH: Record<string, string> = {
+  dashboard: 'Dashboard',
+  projects: 'Projects',
+  tasks: 'My Tasks',
+  team: 'Team',
+  settings: 'Settings',
+}
+
+const ROLE_LABEL: Record<string, string> = {
+  Admin: 'Admin',
+  ProjectManager: 'Project manager',
+  TeamMember: 'Team member',
+}
+
 export function Header({ onMenuClick }: HeaderProps) {
   const { user, logout } = useAuth()
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-  const dropdownRef = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsDropdownOpen(false)
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  const handleLogout = () => {
-    setIsDropdownOpen(false)
-    logout()
-  }
+  const section = SECTION_BY_PATH[pathname.split('/')[1]] ?? 'Workspace'
 
   return (
-    <header className="h-16 bg-white border-b border-gray-200 sticky top-0 z-30">
-      <div className="h-full flex items-center justify-between px-4 lg:px-6">
-        {/* Left side - Menu button for mobile */}
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur">
+      <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button
+          type="button"
           onClick={onMenuClick}
-          className="lg:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100"
+          className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 lg:hidden"
+          aria-label="Open navigation"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        {/* Spacer */}
-        <div className="flex-1" />
+        <nav aria-label="Breadcrumb" className="min-w-0">
+          <ol className="flex items-center gap-2 text-sm">
+            <li className="hidden text-slate-500 sm:block">Workspace</li>
+            <li className="hidden sm:block" aria-hidden="true">
+              <ChevronRight className="h-4 w-4 text-slate-300" />
+            </li>
+            <li className="truncate font-medium text-slate-900">{section}</li>
+          </ol>
+        </nav>
 
-        {/* Right side - User menu */}
-        <div className="relative" ref={dropdownRef}>
-          <button
-            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className={cn(
-              'flex items-center gap-2 p-1.5 rounded-lg transition-colors',
-              'hover:bg-gray-100'
-            )}
-          >
-            <Avatar
-              name={user?.fullName || 'User'}
-              src={user?.profilePictureUrl}
-              size="sm"
-            />
-            <div className="hidden sm:block text-left">
-              <p className="text-sm font-medium text-gray-900">
-                {user?.fullName}
-              </p>
-              <p className="text-xs text-gray-500">{user?.role}</p>
-            </div>
-            <ChevronDown className="h-4 w-4 text-gray-400 hidden sm:block" />
-          </button>
-
-          {/* Dropdown */}
-          {isDropdownOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg border border-gray-200 shadow-lg py-1 z-50">
-              <div className="px-4 py-3 border-b border-gray-100">
-                <p className="text-sm font-medium text-gray-900">
-                  {user?.fullName}
-                </p>
-                <p className="text-xs text-gray-500 truncate">
-                  {user?.email}
-                </p>
-              </div>
-
+        <div className="ml-auto">
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
               <button
-                onClick={() => {
-                  setIsDropdownOpen(false)
-                  // Navigate to profile later
-                }}
-                className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                type="button"
+                className="flex items-center gap-2 rounded-lg p-1.5 text-left transition-colors hover:bg-slate-100"
+                aria-label="Open account menu"
               >
-                <UserIcon className="h-4 w-4" />
-                Profile
+                <Avatar
+                  name={user?.fullName || 'User'}
+                  src={user?.profilePictureUrl}
+                  size="sm"
+                />
+                <span className="hidden sm:block">
+                  <span className="block text-sm font-medium leading-tight text-slate-900">
+                    {user?.fullName}
+                  </span>
+                  <span className="block text-xs leading-tight text-slate-500">
+                    {ROLE_LABEL[user?.role ?? ''] ?? user?.role}
+                  </span>
+                </span>
+                <ChevronDown
+                  className="hidden h-4 w-4 text-slate-400 sm:block"
+                  aria-hidden="true"
+                />
               </button>
+            </DropdownMenu.Trigger>
 
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                align="end"
+                sideOffset={8}
+                className="z-50 w-60 animate-fade-in rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/5"
               >
-                <LogOut className="h-4 w-4" />
-                Sign out
-              </button>
-            </div>
-          )}
+                <DropdownMenu.Label className="px-3 py-2">
+                  <span className="block truncate text-sm font-medium text-slate-900">
+                    {user?.fullName}
+                  </span>
+                  <span className="block truncate text-xs text-slate-500">
+                    {user?.email}
+                  </span>
+                </DropdownMenu.Label>
+                <DropdownMenu.Separator className="my-1 h-px bg-slate-100" />
+                <DropdownMenu.Item
+                  onSelect={() => navigate('/settings')}
+                  className="flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-700 outline-none transition-colors focus:bg-slate-100"
+                >
+                  <Settings className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                  Account settings
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={logout}
+                  className="flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-700 outline-none transition-colors focus:bg-red-50"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Sign out
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
         </div>
       </div>
     </header>

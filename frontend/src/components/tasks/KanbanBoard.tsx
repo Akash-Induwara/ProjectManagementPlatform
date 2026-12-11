@@ -2,12 +2,14 @@ import { useState } from 'react'
 import {
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { KanbanColumn } from './KanbanColumn'
 import { TaskCard } from './TaskCard'
 import { useUpdateTaskStatus } from '@/hooks/useTasks'
@@ -20,11 +22,13 @@ interface KanbanBoardProps {
 }
 
 const COLUMNS = [
-  { id: 'Todo', title: 'To Do', color: 'bg-gray-400' },
+  { id: 'Todo', title: 'To Do', color: 'bg-slate-400' },
   { id: 'InProgress', title: 'In Progress', color: 'bg-blue-500' },
-  { id: 'Review', title: 'In Review', color: 'bg-yellow-500' },
-  { id: 'Done', title: 'Done', color: 'bg-green-500' },
+  { id: 'Review', title: 'In Review', color: 'bg-amber-500' },
+  { id: 'Done', title: 'Done', color: 'bg-emerald-500' },
 ]
+
+const VALID_STATUSES = COLUMNS.map((column) => column.id)
 
 export function KanbanBoard({
   projectId,
@@ -39,11 +43,14 @@ export function KanbanBoard({
       activationConstraint: {
         distance: 5,
       },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
     })
   )
 
   const handleDragStart = (event: DragStartEvent) => {
-    const task = tasks.find((t) => t.id === event.active.id)
+    const task = tasks.find((candidate) => candidate.id === event.active.id)
     if (task) setActiveTask(task)
   }
 
@@ -56,22 +63,14 @@ export function KanbanBoard({
     const taskId = active.id as string
     const overId = over.id as string
 
-    // Find which column the task was dropped into
-    // overId could be a column id or another task id
-    let targetStatus = overId
-    const overTask = tasks.find((t) => t.id === overId)
-    if (overTask) {
-      targetStatus = overTask.status
-    }
+    const overTask = tasks.find((task) => task.id === overId)
+    const targetStatus = overTask ? overTask.status : overId
 
-    // Check if it's a valid column
-    const validStatuses = ['Todo', 'InProgress', 'Review', 'Done']
-    if (!validStatuses.includes(targetStatus)) return
+    if (!VALID_STATUSES.includes(targetStatus)) return
 
-    const task = tasks.find((t) => t.id === taskId)
+    const task = tasks.find((candidate) => candidate.id === taskId)
     if (!task || task.status === targetStatus) return
 
-    // Optimistic update
     updateStatusMutation.mutate({
       id: taskId,
       data: { status: targetStatus },
@@ -84,20 +83,19 @@ export function KanbanBoard({
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
         {COLUMNS.map((column) => (
           <KanbanColumn
             key={column.id}
             id={column.id}
             title={column.title}
             color={column.color}
-            tasks={tasks.filter((t) => t.status === column.id)}
+            tasks={tasks.filter((task) => task.status === column.id)}
             onTaskClick={onTaskClick}
           />
         ))}
       </div>
 
-      {/* Drag overlay - shows card while dragging */}
       <DragOverlay>
         {activeTask ? (
           <div className="w-[280px]">

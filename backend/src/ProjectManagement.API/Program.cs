@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using ProjectManagement.Application.Mappings;
+using ProjectManagement.Infrastructure.Data;
 using ProjectManagement.Infrastructure.Extensions;
 using ProjectManagement.Application.Extensions;
 using ProjectManagement.API.OpenApi;
@@ -47,7 +48,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
-        policy.WithOrigins("http://localhost:3000")
+        policy.WithOrigins("http://localhost:3000", "http://127.0.0.1:3000")
             .AllowAnyHeader()
             .AllowAnyMethod());
 });
@@ -67,6 +68,8 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+    await DemoDataSeeder.SeedAsync(app.Services);
+
     app.MapOpenApi();
     app.MapScalarApiReference(options =>
     {
@@ -81,3 +84,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+public partial class Program
+{
+}

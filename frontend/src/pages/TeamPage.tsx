@@ -1,9 +1,18 @@
 import { useState } from 'react'
-import { Search, Mail, Users as UsersIcon } from 'lucide-react'
-import { Card, CardContent, Input, Badge } from '@/components/ui'
+import { format } from 'date-fns'
+import { Mail, Search, Users as UsersIcon } from 'lucide-react'
+import { Button, Card, CardContent, Input, Badge } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
 import { useUsers } from '@/hooks/useUsers'
 import { useAuth } from '@/hooks/useAuth'
+import { cn } from '@/lib/utils'
+
+const ROLES = [
+  { value: 'All', label: 'All' },
+  { value: 'Admin', label: 'Admins' },
+  { value: 'ProjectManager', label: 'Project managers' },
+  { value: 'TeamMember', label: 'Team members' },
+] as const
 
 const ROLE_CONFIG = {
   Admin: { label: 'Admin', variant: 'danger' as const },
@@ -13,99 +22,170 @@ const ROLE_CONFIG = {
 
 export function TeamPage() {
   const { user: currentUser } = useAuth()
-  const { data: users, isLoading, error } = useUsers()
+  const { data: users, isLoading, error, refetch } = useUsers()
   const [searchQuery, setSearchQuery] = useState('')
+  const [role, setRole] = useState<(typeof ROLES)[number]['value']>('All')
 
-  const filteredUsers = users?.filter(
-    (user) =>
-      user.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredUsers = (users ?? [])
+    .filter((user) => role === 'All' || user.role === role)
+    .filter((user) => {
+      const query = searchQuery.trim().toLowerCase()
+      if (!query) return true
+      return (
+        user.fullName.toLowerCase().includes(query) ||
+        user.email.toLowerCase().includes(query)
+      )
+    })
+
+  const counts = ROLES.reduce(
+    (acc, option) => {
+      acc[option.value] =
+        option.value === 'All'
+          ? users?.length ?? 0
+          : users?.filter((user) => user.role === option.value).length ?? 0
+      return acc
+    },
+    {} as Record<(typeof ROLES)[number]['value'], number>
   )
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Team</h1>
-        <p className="text-gray-600 mt-1">
-          Manage team members and their roles
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Team
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          {users?.length ?? 0} people in this workspace.
         </p>
       </div>
 
-      {/* Search */}
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-        <Input
-          placeholder="Search team members..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10"
-        />
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="group"
+          aria-label="Filter team by role"
+        >
+          {ROLES.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setRole(option.value)}
+              aria-pressed={role === option.value}
+              className={cn(
+                'h-8 rounded-full border px-3 text-xs font-medium transition-colors',
+                role === option.value
+                  ? 'border-slate-900 bg-slate-900 text-white'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              )}
+            >
+              {option.label}
+              <span
+                className={cn(
+                  'ml-1.5 tabular-nums',
+                  role === option.value ? 'text-slate-300' : 'text-slate-400'
+                )}
+              >
+                {counts[option.value]}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="relative lg:w-72">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            aria-label="Search team members"
+            placeholder="Search by name or email…"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            className="pl-9"
+          />
+        </div>
       </div>
 
-      {/* Loading */}
       {isLoading && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[...Array(6)].map((_, i) => (
+        <div
+          className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+          aria-busy="true"
+          aria-label="Loading team"
+        >
+          {[...Array(6)].map((_, index) => (
             <div
-              key={i}
-              className="bg-white rounded-lg border border-gray-200 p-6 animate-pulse"
+              key={index}
+              className="animate-pulse rounded-xl border border-slate-200 bg-white p-5"
             >
-              <div className="flex items-center gap-4 mb-4">
-                <div className="h-12 w-12 bg-gray-200 rounded-full" />
+              <div className="flex items-center gap-4">
+                <div className="h-12 w-12 rounded-full bg-slate-200" />
                 <div className="flex-1">
-                  <div className="h-4 bg-gray-200 rounded w-3/4 mb-2" />
-                  <div className="h-3 bg-gray-200 rounded w-1/2" />
+                  <div className="mb-2 h-4 w-3/4 rounded bg-slate-200" />
+                  <div className="h-3 w-1/2 rounded bg-slate-100" />
                 </div>
               </div>
-              <div className="h-6 bg-gray-200 rounded w-24" />
+              <div className="mt-4 h-5 w-24 rounded bg-slate-100" />
             </div>
           ))}
         </div>
       )}
 
-      {/* Error */}
       {error && (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-red-600 font-medium">Failed to load team</p>
+            <p className="font-medium text-rose-700">Failed to load team</p>
+            <p className="mt-1 text-sm text-slate-500">
+              Check the API connection and try again.
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-4"
+              onClick={() => refetch()}
+            >
+              Try Again
+            </Button>
           </CardContent>
         </Card>
       )}
 
-      {/* Empty */}
-      {!isLoading && !error && filteredUsers?.length === 0 && (
+      {!isLoading && !error && filteredUsers.length === 0 && (
         <Card>
           <CardContent className="py-16 text-center">
-            <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-blue-50 mb-4">
-              <UsersIcon className="h-8 w-8 text-blue-600" />
+            <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-50">
+              <UsersIcon className="h-8 w-8 text-blue-600" aria-hidden="true" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-1">
-              {searchQuery ? 'No members found' : 'No team members yet'}
-            </h3>
-            <p className="text-sm text-gray-500">
-              {searchQuery
-                ? 'Try a different search term'
-                : 'Team members will appear here'}
+            <h2 className="text-lg font-semibold text-slate-900">
+              No team members found
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Try a different search or role filter.
             </p>
+            <Button
+              variant="outline"
+              className="mt-6"
+              onClick={() => {
+                setSearchQuery('')
+                setRole('All')
+              }}
+            >
+              Clear Filters
+            </Button>
           </CardContent>
         </Card>
       )}
 
-      {/* Users Grid */}
-      {!isLoading && filteredUsers && filteredUsers.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {!isLoading && !error && filteredUsers.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredUsers.map((user) => {
             const roleConfig =
-              ROLE_CONFIG[user.role as keyof typeof ROLE_CONFIG] ||
+              ROLE_CONFIG[user.role as keyof typeof ROLE_CONFIG] ??
               ROLE_CONFIG.TeamMember
             const isCurrentUser = user.id === currentUser?.id
 
             return (
-              <Card
-                key={user.id}
-                className="hover:shadow-md transition-shadow"
-              >
+              <Card key={user.id}>
                 <CardContent>
                   <div className="flex items-start gap-4">
                     <Avatar
@@ -114,26 +194,34 @@ export function TeamPage() {
                       size="lg"
                     />
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold text-gray-900 truncate">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <h2 className="truncate font-semibold text-slate-900">
                           {user.fullName}
-                        </h3>
+                        </h2>
                         {isCurrentUser && (
-                          <span className="text-[10px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">
+                          <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
                             YOU
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-sm text-gray-500 mb-3">
-                        <Mail className="h-3.5 w-3.5 flex-shrink-0" />
+                      <a
+                        href={`mailto:${user.email}`}
+                        className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-500 underline-offset-4 hover:text-blue-700 hover:underline"
+                      >
+                        <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span className="truncate">{user.email}</span>
-                      </div>
+                      </a>
 
-                      <Badge variant={roleConfig.variant}>
-                        {roleConfig.label}
-                      </Badge>
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <Badge variant={roleConfig.variant}>
+                          {roleConfig.label}
+                        </Badge>
+                        <span className="text-xs text-slate-500">
+                          Joined {format(new Date(user.createdAt), 'MMM yyyy')}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
